@@ -81,7 +81,7 @@ In sort:
 - When a bucket is **full**, the amount of tokens will be the same as the `limit` field - Rate limited, not able to `Reserve()` a request from the bucket.
 - When a bucket is **empty**, the amount of tokens will be 0 - Not rate limited, able to `Reserve()` a request.
 
-When initializing a bucket, the current amount of tokens will be the same as the count provided from the `X-App-Rate-Limit-Count`/`X-Method-Rate-Limit-Count` headers.
+When initializing a bucket, the current amount of tokens will be the same as the count provided from the `X-App-Rate-Limit-Count` and `X-Method-Rate-Limit-Count` headers.
 
 ```go
 func (r *RateLimit) parseHeaders(limitHeader string, countHeader string, limitType string) *Limit {
