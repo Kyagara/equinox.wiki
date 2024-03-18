@@ -9,7 +9,7 @@ go get github.com/Kyagara/equinox # or, for the latest version: go get github.co
 Create a new instance of the equinox client:
 
 ```go
-client, err := equinox.NewClient("RIOT_API_KEY")
+client, err := equinox.NewClient("RGAPI...")
 
 // or:
 config := api.EquinoxConfig{
@@ -26,7 +26,7 @@ config := api.EquinoxConfig{
 client, err := equinox.NewClientWithConfig(config)
 ```
 
-The default client configuration from `DefaultConfig("RGAPI")` comes with these options set:
+The default client configuration from `DefaultConfig("RGAPI...")` comes with these options set:
 
 - **Key**: The provided Riot API key.
 - **HTTPClient**: `http.Client` with a timeout of 15 seconds.
