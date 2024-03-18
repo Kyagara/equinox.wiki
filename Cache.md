@@ -1,6 +1,6 @@
 The cache package provides an interface to interact with different cache `stores`, like BigCache and Redis.
 
-Cache is optional, you can pass nil when building the equinox client to disable caching. The default client has cache enabled using BigCache.
+Cache is optional, you can pass `nil` when building the equinox client to disable caching. The default client has cache enabled using BigCache.
 
 You can interact with the cache from the equinox client:
 
