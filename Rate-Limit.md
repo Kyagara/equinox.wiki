@@ -25,11 +25,13 @@ type RateLimit struct {
 
 ### Reserve
 
-After creating a request and checking if it was cached, the client will use `Reserve()`, initializing the App and Method buckets in a **route** AND the **MethodID** if not initialized.
+After creating a request and checking the cache, the client will `Reserve()` a token, initializing the `Application` and `Method` buckets in a **route** AND the **MethodID** if not initialized.
 
-If rate limited, `Reserve()` will block until the next bucket reset. A `context` can be passed, allowing for the request to be cancelled, a check will be done to see if waiting would exceed the deadline set in a context, returning an error if it would.
+If rate limited, `Reserve()` will block until the next bucket reset. The `context` from the endpoint method will be passed, allowing for the blocking to be cancelled.
 
-`Reserve()` will reserve one request for the App and Method buckets in a **route**.
+Checks will be done to see if waiting would exceed the deadline set in the context, returning an error if it would.
+
+`Reserve()` will then reserve one token for the `Application` in a **route** and the ``Method`` in that **route**.
 
 ### Update
 
