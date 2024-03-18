@@ -4,8 +4,6 @@ Get the library:
 go get github.com/Kyagara/equinox # or, for the latest version: go get github.com/Kyagara/equinox@main
 ```
 
-## Client
-
 Create a new instance of the equinox client:
 
 ```go
