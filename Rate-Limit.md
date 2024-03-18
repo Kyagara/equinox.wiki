@@ -1,5 +1,7 @@
 Rate limiting is enabled by default in a default equinox client. For now the only `store` available is internal, though I want to add Redis support in the future, maybe using a lua script.
 
+Rate limiting can be disable by passing `nil` when building a client, this can be useful if you have equinox passing through a proxy that handles rate limiting.
+
 More information on rate limiting for the Riot API:
 
 - [Hextechdocs](https://hextechdocs.dev/rate-limiting/)
