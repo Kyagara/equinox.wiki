@@ -48,10 +48,6 @@ match, err := client.LOL.MatchV5.ByID(ctx, api.AMERICAS, "BR1_2...")
 // This method uses an val.PlatformRoute. May not be available in your policy.
 matches, err := client.VAL.MatchV1.Recent(ctx, val.BR, "competitive")
 
-// Interacting with DDragon.
-version, err := client.DDragon.Version.Latest(ctx)
-champion, err := client.CDragon.Champion.ByName(ctx, version, "Aatrox")
-
 // Interacting with the cache.
 data, err := client.Cache.Get("https://...")
 err := client.Cache.Set("https://...", data)
