@@ -48,11 +48,11 @@ matches, err := client.VAL.MatchV1.Recent(ctx, val.BR, "competitive")
 data, err := client.Cache.Get("https://...")
 err := client.Cache.Set("https://...", data)
 
-// Using ExecuteRaw which returns []byte but skips checking cache.
+// Using ExecuteBytes which returns []byte but skips checking cache.
 l := client.Internal.Logger("LOL_StatusV4_Platform")
 urlComponents := []string{"https://", lol.BR1, api.RIOT_API_BASE_URL_FORMAT, "/lol/status/v4/platform-data"}
 req, err := client.Internal.Request(ctx, l, http.MethodGet, urlComponents, "", nil)
-data, err := client.Internal.ExecuteRaw(ctx, req)
+data, err := client.Internal.ExecuteBytes(ctx, req)
 ```
 
 ## About
