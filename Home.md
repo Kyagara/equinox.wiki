@@ -35,6 +35,7 @@ Using different endpoints:
 ```go
 // Contexts without a deadline will block if rate limited, waiting for the rate limited buckets to reset.
 // If a deadline is set, there will be checks done before any block to see if waiting would exceed that deadline.
+//
 // You can also pass some Values to the ctx, 'api.Revalidate' for example can be used to revalidate the cache, forcing an update to it.
 ctx := context.Background()
 
@@ -49,9 +50,9 @@ data, err := client.Cache.Get("https://...")
 err := client.Cache.Set("https://...", data)
 
 // Using ExecuteBytes which returns []byte but skips checking cache.
-l := client.Internal.Logger("LOL_StatusV4_Platform")
+logger := client.Internal.Logger("LOL_StatusV4_Platform")
 urlComponents := []string{"https://", lol.BR1, api.RIOT_API_BASE_URL_FORMAT, "/lol/status/v4/platform-data"}
-req, err := client.Internal.Request(ctx, l, http.MethodGet, urlComponents, "", nil)
+req, err := client.Internal.Request(ctx, logger, http.MethodGet, urlComponents, "lol-status-v4.getPlatformData", nil)
 data, err := client.Internal.ExecuteBytes(ctx, req)
 ```
 
