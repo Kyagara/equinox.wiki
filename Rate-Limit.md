@@ -1,6 +1,6 @@
-Rate limiting is enabled by default in a default equinox client. For now the only `store` available is internal, though I want to add Redis support in the future, maybe using a lua script.
+Rate limiting is enabled by default in a default equinox client. For now the only `store` available is internal, though I want to add Redis support in the future, using a lua script.
 
-Rate limiting can be disabled by passing `nil` when building a client, this can be useful if you have equinox passing through a proxy that handles it for you. 
+Rate limiting can be disabled by passing `nil` when building a custom client, this can be useful if you have equinox passing through a proxy that handles it for you. 
 
 > [!CAUTION]
 > When disabling rate limit, test and make sure everything is working as intended, this is a crucial system to prevent abusing the Riot API.
@@ -18,13 +18,13 @@ You can create an `InternalRateLimit` with `NewInternalRateLimit(limitUsageFacto
 rateLimit := ratelimit.NewInternalRateLimit(0.99, time.Second)
 
 type RateLimit struct {
-	Route   map[string]*Limits
-	Enabled bool
-	// Factor to be applied to the limit. E.g. if set to 0.5, the limit will be reduced by 50%.
+	store     Store
+	StoreType StoreType
+	// Factor to be applied to any Limit. E.g. If set to 0.5, the limit will be reduced by 50%.
 	LimitUsageFactor float64
-	// Delay in milliseconds to be added to reset intervals.
+	// Delay, in milliseconds, added to reset intervals.
 	IntervalOverhead time.Duration
-	mutex            sync.Mutex
+	Enabled          bool
 }
 ```
 
@@ -50,17 +50,17 @@ A `Limit` for the Application or Method is a `Bucket`:
 
 ```go
 type Bucket struct {
-	// Next reset
-	next time.Time
-	// Current number of tokens, starts at limit
-	tokens int
-	// The limit given in the header without any modifications
-	baseLimit int
-	// Maximum number of tokens
-	limit int
-	// Time interval in seconds
-	interval         time.Duration
-	intervalOverhead time.Duration
+	// Next reset.
+	Next time.Time
+	// Current number of tokens, starts at limit.
+	Tokens int
+	// The limit given in the header without any modifications.
+	BaseLimit int
+	// Maximum amount of tokens, modified by the LimitUsageFactor.
+	Limit int
+	// Time interval in seconds.
+	Interval         time.Duration
+	IntervalOverhead time.Duration
 	mutex            sync.Mutex
 }
 ```
@@ -70,12 +70,12 @@ When creating a bucket, `interval` is the time in seconds between resets, `limit
 ```go
 func NewBucket(interval time.Duration, intervalOverhead time.Duration, baseLimit int, limit int, tokens int) *Bucket {
 	return &Bucket{
-		interval:         interval,
-		intervalOverhead: intervalOverhead,
-		baseLimit:        baseLimit,
-		limit:            limit,
-		tokens:           tokens,
-		next:             time.Now().Add(interval + intervalOverhead),
+		Next:             time.Now().Add(interval + intervalOverhead),
+		Tokens:           tokens,
+		BaseLimit:        baseLimit,
+		Limit:            limit,
+		Interval:         interval,
+		IntervalOverhead: intervalOverhead,
 		mutex:            sync.Mutex{},
 	}
 }
@@ -89,7 +89,7 @@ In sort:
 When initializing a bucket, the current amount of tokens will be the same as the count provided from the `X-App-Rate-Limit-Count` and `X-Method-Rate-Limit-Count` headers.
 
 ```go
-func (r *RateLimit) parseHeaders(limitHeader string, countHeader string, limitType string) *Limit {
+func ParseHeaders(limitType string, limitHeader string, countHeader string, limitUsageFactor float64, intervalOverhead time.Duration) *Limit {
 	if limitHeader == "" || countHeader == "" {
 		return NewLimit(limitType)
 	}
@@ -97,22 +97,18 @@ func (r *RateLimit) parseHeaders(limitHeader string, countHeader string, limitTy
 	limits := strings.Split(limitHeader, ",")
 	counts := strings.Split(countHeader, ",")
 
-	if len(limits) == 0 {
-		return NewLimit(limitType)
-	}
-
 	limit := &Limit{
-		buckets:    make([]*Bucket, len(limits)),
-		limitType:  limitType,
-		retryAfter: 0,
+		Type:       limitType,
+		Buckets:    make([]*Bucket, len(limits)),
+		RetryAfter: 0,
 		mutex:      sync.Mutex{},
 	}
 
 	for i, limitString := range limits {
-		baseLimit, interval := getNumbersFromPair(limitString)
-		newLimit := int(math.Max(1, float64(baseLimit)*r.LimitUsageFactor))
-		count, _ := getNumbersFromPair(counts[i])
-		limit.buckets[i] = NewBucket(interval, r.IntervalOverhead, baseLimit, newLimit, count)
+		baseLimit, interval := GetNumbersFromPair(limitString)
+		newLimit := int(math.Max(1, float64(baseLimit)*limitUsageFactor))
+		count, _ := GetNumbersFromPair(counts[i])
+		limit.Buckets[i] = NewBucket(interval, intervalOverhead, baseLimit, newLimit, count)
 	}
 
 	return limit
