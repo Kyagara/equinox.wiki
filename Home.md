@@ -73,10 +73,10 @@ A rewrite of Riven's [code generation](https://github.com/MingweiSamuel/Riven/tr
 
 ## Contributing
 
-If cloning the project, make sure to have a `go.work` file in the root of the project, if you don't, you will get an error when trying to run `go generate`.
+If cloning the project, make sure to have a `go.work` file in the root of the project, if you don't, you will get an error when trying to run `go generate` in the project root.
 
 ```
-go 1.21
+go 1.24
 
 use (
 	.
